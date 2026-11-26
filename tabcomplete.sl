@@ -3,7 +3,7 @@
 % tabcomplete.sl -- a word or "snippet" completion function with an
 % additional possible help, mini help and apropos interface.
 %
-% Version 1.1.4 2026/11/01
+% Version 1.1.5 2026/11/26
 %
 % Author : Morten Bo Johansen <mortenbo at hotmail dot com>
 % License: http://www.fsf.org/copyleft/gpl.html
@@ -366,16 +366,16 @@ private define insert_and_expand_construct (kw, syntax)
   syntax = strjoin (syntax, "\n");
 
   if (MINIBUFFER_ACTIVE) % no newlines in the minibuffer
-    syntax = strreplace (syntax, "\\n", "");
+    syntax = strreplace (syntax, Newl_Delim, "");
   else
   {
-    if (C_BRA_NEWLINE == 0)
+    if (C_BRA_NEWLINE == 0) % K&R style
     {
-      if (is_substr(syntax, "\)\n{"$))
-        syntax = strreplace(syntax, "\)\\n{"$, "\) {");
+      if (is_substr(syntax, "\)$Newl_Delim{"$))
+        syntax = strreplace(syntax, "\)$Newl_Delim{"$, "\) {");
     }
 
-    syntax = strreplace (syntax, "\\n", "\n"); % expand newline delimiter in completions file
+    syntax = strreplace (syntax, Newl_Delim, "\n"); % expand newline delimiter in completions file
   }
 
   kw = strtrim (kw);
@@ -1183,10 +1183,12 @@ define init_tabcomplete ()
   }
 
   define_blocal_var ("Completions_File", Completions_File);
-  define_blocal_var ("Wchars", Extended_Wordchars + get_word_chars());
+  define_blocal_var ("Wchars", Extended_Wordchars + Wordchars);
   define_blocal_var ("Use_Completion_Menu", Use_Completion_Menu);
   define_blocal_var ("Newl_Delim", Newl_Delim);
   define_blocal_var ("Compl_Delims", Tabcomplete_Compl_Delims);
+
+  define_word(get_blocal_var("Wchars"));
 
   % show help or mini help from function in hyperhelp from jedmodes
 #ifexists help->get_mini_help
